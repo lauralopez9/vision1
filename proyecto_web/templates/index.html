@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriScan — Detección de malezas</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    integrity="sha512-SnH5WK+bZxgPHs44uWix+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkR4j8uh6wFQvY9I8C3VYjzR6Qd7xg3K0P0A=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <nav class="nav" role="navigation">
+    <div class="nav__shell">
+      <div class="nav__left">
+        <a class="nav__brand" href="#hero" title="Inicio">
+          <span class="nav__brand-logo-wrap">
+            <img
+              class="nav__logo"
+              src="{{ url_for('static', filename=logo_file) }}"
+              width="200"
+              height="52"
+              alt="AgriScan"
+            />
+          </span>
+          <span class="nav__brand-copy">
+            <span class="nav__name">AgriScan</span>
+            <span class="nav__tagline">Plataforma de IA aplicada a agricultura</span>
+          </span>
+        </a>
+      </div>
+
+      <button class="nav__toggle" id="navToggle" type="button" aria-label="Abrir menú" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <div class="nav__panel" id="navPanel">
+        <nav class="nav__center" aria-label="Secciones principales">
+          <ul class="nav__menu">
+            <li><a href="#hero" class="nav__link"><i class="fa-solid fa-house"></i><span>Inicio</span></a></li>
+            <li><a href="#panel-deteccion" class="nav__link"><i class="fa-solid fa-microscope"></i><span>Escaneo</span></a></li>
+            <li><a href="#panel-historial" class="nav__link"><i class="fa-solid fa-clock-rotate-left"></i><span>Historial</span></a></li>
+            <li><a href="#panel-info" class="nav__link"><i class="fa-solid fa-circle-info"></i><span>Información</span></a></li>
+            <li><a href="#panel-deteccion" class="nav__link"><i class="fa-solid fa-chart-column"></i><span>Métricas</span></a></li>
+            <li><a href="#panel-info" class="nav__link"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a></li>
+          </ul>
+        </nav>
+
+        <div class="nav__right">
+          <p class="nav__subtitle">Detección de malezas en arroz</p>
+          <div class="nav__badges">
+            <span class="nav__badge nav__badge--model"><i class="fa-solid fa-brain"></i> YOLOv9</span>
+            <span class="nav__badge nav__badge--status"><i class="fa-solid fa-circle"></i> Sistema activo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <header id="hero" class="hero">
+    <div class="hero__content">
+      <h1 class="hero__title">AgriScan — detección inteligente de malezas en arroz</h1>
+      <p class="hero__subtitle">
+        Sistema de visión artificial que identifica de forma automática tres especies críticas de malezas
+        en cultivos de arroz, apoyando el monitoreo temprano y la toma de decisiones en campo.
+      </p>
+      <div class="hero__cta-row">
+        <a href="#panel-deteccion" class="hero__cta-primary">Iniciar análisis de imagen</a>
+        <a href="#panel-info" class="hero__cta-secondary">Ver detalles del sistema</a>
+      </div>
+      <div class="hero__stats">
+        <article class="stat">
+          <h3 class="stat__label">Especies detectadas</h3>
+          <p class="stat__value">3</p>
+          <p class="stat__hint"><em>Echinochloa colona</em>, <em>Fimbristylis littoralis</em> y <em>Cyperus difformis</em></p>
+        </article>
+        <article class="stat">
+          <h3 class="stat__label">Modelo seleccionado</h3>
+          <p class="stat__value">YOLOv9</p>
+          <p class="stat__hint">Optimizado sobre dataset propio de imágenes de campo</p>
+        </article>
+        <article class="stat">
+          <h3 class="stat__label">Aplicación</h3>
+          <p class="stat__value">Visión artificial</p>
+          <p class="stat__hint">Monitoreo visual de lotes de arroz para apoyo agronómico</p>
+        </article>
+      </div>
+    </div>
+    <div class="hero__illustration">
+      <picture class="hero__photo-frame">
+        <source srcset="{{ url_for('static', filename='arroz.avif') }}" type="image/avif" />
+        <img
+          class="hero__photo"
+          src="{{ url_for('static', filename='hero-arroz.png') }}"
+          width="640"
+          height="480"
+          alt="Inspección de espiga de arroz en cultivo"
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="workspace">
+      <main class="layout">
+        <section id="panel-deteccion" class="panel panel--left" aria-label="Entrada de imagen">
+          <h2 class="panel__heading">Análisis de imagen</h2>
+          <p class="panel__lede">
+            Sube una fotografía del cultivo de arroz para identificar automáticamente la presencia de malezas
+            en la escena. AgriScan procesará la imagen con YOLOv9 y mostrará las detecciones encontradas.
+          </p>
+          <div
+            class="dropzone"
+            id="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Zona para arrastrar imagen o pulsar para elegir archivo"
+          >
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp" hidden />
+            <div class="dropzone__inner">
+              <span class="dropzone__icon" aria-hidden="true">&#8682;</span>
+              <p>Arrastra una imagen aquí</p>
+              <p class="dropzone__hint">o haz clic para elegir archivo</p>
+            </div>
+          </div>
+          <div class="preview-wrap" id="previewWrap" hidden>
+            <p class="label">Vista previa</p>
+            <div class="preview-frame">
+              <div class="preview-sparks" id="previewSparks" aria-hidden="true"></div>
+              <img id="previewImg" class="preview-img" alt="Vista previa de la imagen seleccionada" />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn--primary" id="btnDetect" disabled>
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Detectar</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="btnClear">Limpiar</button>
+          </div>
+          <p class="error" id="errorMsg" hidden></p>
+        </section>
+
+        <section class="panel panel--right" aria-label="Resultado">
+          <div class="result-head">
+            <h2 class="panel__heading">Imagen procesada</h2>
+            <div class="loading" id="loading" aria-live="polite" aria-busy="false" aria-label="Procesando imagen">
+              <div class="loading__spinner" role="status"></div>
+              <span class="loading__label">Procesando imagen…</span>
+            </div>
+          </div>
+          <div class="result-img-wrap" id="resultWrap">
+            <p class="placeholder" id="resultPlaceholder">El resultado aparecerá aquí</p>
+            <img id="resultImg" class="result-img" alt="Imagen con detecciones" hidden />
+          </div>
+        </section>
+      </main>
+
+      <section class="results-bottom" aria-label="Lista de detecciones">
+        <h2 class="panel__heading">Detecciones</h2>
+        <div class="det-summary-toolbar">
+          <div class="det-view-toggle" role="group" aria-label="Modo de visualización de resumen">
+            <button type="button" id="viewCountBtn" class="det-view-btn is-active">Conteo</button>
+            <button type="button" id="viewPctBtn" class="det-view-btn">Porcentaje</button>
+          </div>
+          <div class="det-donut" aria-label="Distribución de detecciones por especie">
+            <svg viewBox="0 0 120 120" class="det-donut__svg" role="img" aria-label="Gráfico de dona de detecciones">
+              <circle class="det-donut__track" cx="60" cy="60" r="42"></circle>
+              <circle id="ringC0" class="det-donut__seg det-donut__seg--c0" cx="60" cy="60" r="42"></circle>
+              <circle id="ringC1" class="det-donut__seg det-donut__seg--c1" cx="60" cy="60" r="42"></circle>
+              <circle id="ringC2" class="det-donut__seg det-donut__seg--c2" cx="60" cy="60" r="42"></circle>
+            </svg>
+            <div class="det-donut__center">
+              <span class="det-donut__label">Total</span>
+              <span class="det-donut__value" id="donutTotal">0</span>
+            </div>
+          </div>
+        </div>
+        <section class="det-summary" aria-label="Resumen dinámico por especie">
+          <article class="det-stat det-stat--c0" data-species-count="Echinochloa colona">
+            <div class="det-stat__head">
+              <span class="det-stat__icon"><i class="fa-solid fa-seedling"></i></span>
+              <span class="det-stat__name">Echinochloa colona</span>
+              <span class="det-stat__count" id="countC0">0</span>
+            </div>
+            <div class="det-stat__bar"><span id="barC0"></span></div>
+            <p class="det-stat__pct" id="pctC0">0.0 % del total</p>
+          </article>
+          <article class="det-stat det-stat--c1" data-species-count="Fimbristylis littoralis">
+            <div class="det-stat__head">
+              <span class="det-stat__icon"><i class="fa-solid fa-leaf"></i></span>
+              <span class="det-stat__name">Fimbristylis littoralis</span>
+              <span class="det-stat__count" id="countC1">0</span>
+            </div>
+            <div class="det-stat__bar"><span id="barC1"></span></div>
+            <p class="det-stat__pct" id="pctC1">0.0 % del total</p>
+          </article>
+          <article class="det-stat det-stat--c2" data-species-count="Cyperus difformis">
+            <div class="det-stat__head">
+              <span class="det-stat__icon"><i class="fa-solid fa-spa"></i></span>
+              <span class="det-stat__name">Cyperus difformis</span>
+              <span class="det-stat__count" id="countC2">0</span>
+            </div>
+            <div class="det-stat__bar"><span id="barC2"></span></div>
+            <p class="det-stat__pct" id="pctC2">0.0 % del total</p>
+          </article>
+        </section>
+        <p class="det-summary__total" id="detTotal">Total de malezas detectadas: 0</p>
+        <p class="info-msg" id="infoMsg" hidden></p>
+        <ul class="det-list" id="detList"></ul>
+      </section>
+
+      <section id="panel-historial" class="history-panel" aria-labelledby="historyTitle">
+        <div class="history-panel__intro">
+          <h2 id="historyTitle" class="panel__heading">Registro de análisis</h2>
+          <p class="history-panel__lede">
+            Historial persistente de cada escaneo: imágenes originales y procesadas, detecciones
+            almacenadas en base de datos y resumen por especie. Filtro opcional por especie.
+          </p>
+        </div>
+
+        <div class="history-stats" id="historyStats" aria-live="polite">
+          <article class="history-stat-card">
+            <span class="history-stat-card__label">Análisis registrados</span>
+            <span class="history-stat-card__value" id="historyStatRuns">0</span>
+          </article>
+          <article class="history-stat-card">
+            <span class="history-stat-card__label">Detecciones acumuladas</span>
+            <span class="history-stat-card__value" id="historyStatDets">0</span>
+          </article>
+        </div>
+
+        <div class="history-toolbar">
+          <div class="history-toolbar__search">
+            <label class="visually-hidden" for="historySearch">Buscar en historial</label>
+            <input
+              type="search"
+              id="historySearch"
+              class="history-toolbar__input"
+              placeholder="Buscar por archivo o especie…"
+              autocomplete="off"
+            />
+          </div>
+          <div class="history-toolbar__actions">
+            <label class="history-toolbar__sort" for="historySpecies">
+              <span class="history-toolbar__sort-label">Especie</span>
+              <select id="historySpecies" class="history-toolbar__select" title="Filtrar análisis que contengan esta especie">
+                <option value="">Todas las especies</option>
+              </select>
+            </label>
+            <label class="history-toolbar__sort">
+              <span class="history-toolbar__sort-label">Orden</span>
+              <select id="historyOrder" class="history-toolbar__select">
+                <option value="desc">Más recientes</option>
+                <option value="asc">Más antiguos</option>
+              </select>
+            </label>
+            <a class="btn btn--ghost history-btn-export" id="historyExportBtn" href="/api/history/export.csv" download>
+              Exportar CSV
+            </a>
+            <button type="button" class="btn btn--ghost" id="historyRefreshBtn" title="Actualizar lista">
+              <i class="fa-solid fa-rotate"></i> Actualizar
+            </button>
+            <button type="button" class="btn btn--danger-outline" id="historyClearAllBtn">
+              <i class="fa-solid fa-trash-can"></i> Limpiar historial
+            </button>
+          </div>
+        </div>
+
+        <div class="history-grid" id="historyGrid" role="list"></div>
+        <p class="history-empty" id="historyEmpty" hidden>No hay análisis guardados todavía. Procesa una imagen en Escaneo para crear el primer registro.</p>
+      </section>
+
+      <div
+        id="historyModal"
+        class="history-modal"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="historyModalTitle"
+      >
+        <div class="history-modal__backdrop" data-history-modal-close tabindex="-1"></div>
+        <div class="history-modal__dialog">
+          <div class="history-modal__head">
+            <h3 id="historyModalTitle" class="history-modal__title">Detalle del análisis</h3>
+            <button type="button" class="history-modal__close" data-history-modal-close aria-label="Cerrar">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="history-modal__meta" id="historyModalMeta"></div>
+          <div class="history-modal__images">
+            <figure class="history-modal__fig">
+              <figcaption>Original</figcaption>
+              <img id="historyModalImgOrig" alt="Imagen original del análisis" loading="lazy" />
+            </figure>
+            <figure class="history-modal__fig">
+              <figcaption>Procesada</figcaption>
+              <img id="historyModalImgProc" alt="Imagen con detecciones" loading="lazy" />
+            </figure>
+          </div>
+          <div class="history-modal__table-wrap">
+            <h4 class="history-modal__subtitle">Resumen por especie</h4>
+            <table class="history-modal__table" id="historyModalSpecies">
+              <thead>
+                <tr>
+                  <th>Especie</th>
+                  <th>Cantidad</th>
+                  <th>Confianza media</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="history-modal__table-wrap">
+            <h4 class="history-modal__subtitle">Detecciones individuales</h4>
+            <ul class="history-modal__det-list" id="historyModalDets"></ul>
+          </div>
+          <div class="history-modal__footer">
+            <button type="button" class="btn btn--danger-outline" id="historyModalDeleteBtn">
+              <i class="fa-solid fa-trash-can"></i> Eliminar este registro
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="panel-info" class="info-strip" aria-label="Información del sistema">
+        <section class="info-strip__block">
+          <h2 class="info-strip__title">Sobre AgriScan</h2>
+          <p class="info-strip__text">
+            AgriScan es un prototipo de plataforma de visión artificial orientada a apoyar el monitoreo de malezas
+            en cultivos de arroz. Utiliza un modelo YOLOv9 entrenado sobre un dataset específico de imágenes de campo.
+          </p>
+          <p class="info-strip__text">
+            El sistema permite identificar automáticamente <strong>tres especies</strong> de interés agronómico y
+            visualizar sus detecciones sobre la imagen cargada, junto con indicadores de confianza.
+          </p>
+        </section>
+
+        <section class="info-strip__block">
+          <h3 class="info-strip__subtitle">Ficha interactiva de especies</h3>
+          <div class="species-accordion">
+            <details class="species-card species-card--c0">
+              <summary>
+                <span class="species-card__icon"><i class="fa-solid fa-seedling"></i></span>
+                <span class="species-card__title">Echinochloa colona</span>
+                <span class="species-card__hint">arrocillo</span>
+              </summary>
+              <div class="species-card__body">
+                <p><strong>Nombre científico:</strong> <em>Echinochloa colona</em></p>
+                <p><strong>Nombre común:</strong> Arrocillo</p>
+                <p><strong>Fenotipo:</strong> Gramínea anual de rápido establecimiento.</p>
+                <p><strong>Hojas:</strong> Láminas lineares, lisas, de nervadura visible.</p>
+                <p><strong>Coloración:</strong> Verde medio a intenso.</p>
+                <p><strong>Crecimiento:</strong> Macollamiento denso y alta competitividad.</p>
+                <p><strong>Impacto en arroz:</strong> Reduce disponibilidad de luz y nutrientes.</p>
+                <p><strong>Nivel de invasión:</strong> Alto en lotes húmedos y cálidos.</p>
+                <p><strong>Manejo general:</strong> Monitoreo temprano y control integrado oportuno.</p>
+              </div>
+            </details>
+
+            <details class="species-card species-card--c1">
+              <summary>
+                <span class="species-card__icon"><i class="fa-solid fa-leaf"></i></span>
+                <span class="species-card__title">Fimbristylis littoralis</span>
+                <span class="species-card__hint">ciperácea</span>
+              </summary>
+              <div class="species-card__body">
+                <p><strong>Nombre científico:</strong> <em>Fimbristylis littoralis</em></p>
+                <p><strong>Nombre común:</strong> Fimbristylis / junquillo fino.</p>
+                <p><strong>Fenotipo:</strong> Tallo delgado y hábito erecto.</p>
+                <p><strong>Hojas:</strong> Angostas, lineares, de textura fina.</p>
+                <p><strong>Coloración:</strong> Verde claro a verde amarillento.</p>
+                <p><strong>Crecimiento:</strong> Rápida colonización en zonas encharcadas.</p>
+                <p><strong>Impacto en arroz:</strong> Compite por espacio en etapas tempranas.</p>
+                <p><strong>Nivel de invasión:</strong> Medio–alto según manejo del lote.</p>
+                <p><strong>Manejo general:</strong> Escardas tempranas y vigilancia continua.</p>
+              </div>
+            </details>
+
+            <details class="species-card species-card--c2">
+              <summary>
+                <span class="species-card__icon"><i class="fa-solid fa-spa"></i></span>
+                <span class="species-card__title">Cyperus difformis</span>
+                <span class="species-card__hint">joroba</span>
+              </summary>
+              <div class="species-card__body">
+                <p><strong>Nombre científico:</strong> <em>Cyperus difformis</em></p>
+                <p><strong>Nombre común:</strong> Joroba / ciperácea de arrozales.</p>
+                <p><strong>Fenotipo:</strong> Porte triangular típico de ciperáceas.</p>
+                <p><strong>Hojas:</strong> Estrechas, con disposición basal.</p>
+                <p><strong>Coloración:</strong> Verde brillante.</p>
+                <p><strong>Crecimiento:</strong> Emergencia escalonada y persistencia en humedad.</p>
+                <p><strong>Impacto en arroz:</strong> Alta competencia por recursos en parcelas húmedas.</p>
+                <p><strong>Nivel de invasión:</strong> Alto cuando el control es tardío.</p>
+                <p><strong>Manejo general:</strong> Intervención temprana y seguimiento por lotes.</p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="info-strip__block">
+          <h3 class="info-strip__subtitle">Aplicación en agricultura</h3>
+          <p class="info-strip__text">
+            La detección automática de malezas permite priorizar zonas de manejo, documentar evidencia visual
+            y reducir el tiempo dedicado a inspección manual en campo.
+          </p>
+          <p class="info-strip__text">
+            Este sistema está pensado como herramienta de apoyo a la toma de decisiones agronómicas y como
+            demostrador académico de técnicas de visión artificial aplicadas a la agricultura.
+          </p>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p class="footer__project">AgriScan — Sistema de detección de malezas en cultivos de arroz</p>
+    <p class="footer__meta">
+      Autora: <strong>Laura Valentina Lopez Cordoba</strong> · Asignatura: Visión Artificial ·
+      Universidad Surcolombiana · <time id="footerYear">2026</time>
+    </p>
+    <p class="footer__meta">
+      Backend de detección basado en <strong>YOLOv9</strong> y <strong>Python/Flask</strong>.
+    </p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

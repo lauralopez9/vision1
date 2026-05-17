@@ -1,0 +1,70 @@
+# AgriScan — Docker Compose (Dokploy / producción)
+# Frontend + backend en un solo servicio Flask (templates + static).
+# Uso: cp .env.example .env && docker compose up --build -d
+
+services:
+  agriscan:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agriscan:latest
+    container_name: agriscan
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5000}:5000"
+    env_file:
+      - .env
+    environment:
+      AGRISCAN_HOST: "0.0.0.0"
+      PORT: "5000"
+      AGRISCAN_DB: ${AGRISCAN_DB:-sqlite}
+      MYSQL_HOST: ${MYSQL_HOST:-mysql}
+      MYSQL_PORT: ${MYSQL_PORT:-3306}
+      MYSQL_USER: ${MYSQL_USER:-agriscan_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-agriscan}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-1}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-4}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-300}
+    volumes:
+      - agriscan_data:/app/proyecto_web/data
+      - agriscan_uploads:/app/proyecto_web/uploads
+      - agriscan_history:/app/proyecto_web/history_media
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=10)",
+        ]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 90s
+
+  mysql:
+    profiles: ["mysql"]
+    image: mysql:8.0
+    container_name: agriscan-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-changeme_root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-agriscan}
+      MYSQL_USER: ${MYSQL_USER:-agriscan_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-changeme_user}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./proyecto_web/sql/mysql_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-changeme_root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+volumes:
+  agriscan_data:
+  agriscan_uploads:
+  agriscan_history:
+  mysql_data:

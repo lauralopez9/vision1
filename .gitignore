@@ -1,0 +1,39 @@
+# Entorno y secretos
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Persistencia local (generada en runtime)
+proyecto_web/data/agriscan.db
+proyecto_web/history_media/in/**
+!proyecto_web/history_media/in/.gitkeep
+proyecto_web/history_media/out/**
+!proyecto_web/history_media/out/.gitkeep
+proyecto_web/uploads/*
+!proyecto_web/uploads/.gitkeep
+
+# Logs y temporales
+*.log
+*.tmp
+*.temp
+.cache/
+
+# Datos de investigación (no pertenecen a deploy)
+dataset_final/
+resultados/
+runs/
+
+# IDE / SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

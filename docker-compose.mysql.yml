@@ -1,0 +1,13 @@
+# Extensión MySQL: docker compose -f docker-compose.yml -f docker-compose.mysql.yml --profile mysql up -d
+services:
+  agriscan:
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      AGRISCAN_DB: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-agriscan_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-changeme_user}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-agriscan}

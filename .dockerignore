@@ -1,0 +1,16 @@
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.env
+!/.env.example
+proyecto_web/data/agriscan.db
+proyecto_web/history_media/in/**
+!proyecto_web/history_media/in/.gitkeep
+proyecto_web/history_media/out/**
+!proyecto_web/history_media/out/.gitkeep
+proyecto_web/uploads/*
+!proyecto_web/uploads/.gitkeep
+.git
+.gitignore
+*.md
+!README.md
