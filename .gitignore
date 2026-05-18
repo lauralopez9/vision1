@@ -27,10 +27,16 @@ proyecto_web/uploads/*
 *.temp
 .cache/
 
-# Datos de investigación (no pertenecen a deploy)
+# Datos de investigación (no subir al repo de despliegue)
 dataset_final/
 resultados/
 runs/
+modelos_entrenados/yolov8/
+modelos_entrenados/yolov10/
+modelos_entrenados/yolov11/
+scripts_experimentales/
+*.pt
+!modelos_entrenados/yolov9/pesos/best.pt
 
 # IDE / SO
 .idea/
